@@ -1,12 +1,16 @@
 // ============ SUPABASE CLIENT (config fetched from the server at runtime) ============
 // Shared by index.html, account.html and program.html.
 let sb = null;
+let supabaseUrl = null;
+let supabaseAnonKey = null;
 const sbReady = (async () => {
   try {
     const res = await fetch('/api/public-config');
     if(!res.ok) return;
     const cfg = await res.json();
     if(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase){
+      supabaseUrl = cfg.supabaseUrl;
+      supabaseAnonKey = cfg.supabaseAnonKey;
       sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
     }
   } catch(e){

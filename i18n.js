@@ -168,6 +168,15 @@ const TRANSLATIONS = {
     'prog.eyebrow': 'Your Program',
     'prog.placeholder': 'Your video courses will appear here soon. \u{1F3AC}',
 
+    'chat.title': 'Live Support',
+    'chat.open_aria': 'Open live chat',
+    'chat.close_aria': 'Close',
+    'chat.name_placeholder': 'Your name (optional)',
+    'chat.text_placeholder': 'Type a message…',
+    'chat.send_aria': 'Send',
+    'chat.empty_state': 'How can we help? Send a message and your coach will get back to you here.',
+    'chat.send_error': 'Could not send your message. Please try again.',
+
     'lang.modal_q1': 'Choose your language',
     'lang.modal_q2': 'Выберите язык',
   },
@@ -323,6 +332,15 @@ const TRANSLATIONS = {
     'prog.checking': 'Проверка доступа…',
     'prog.eyebrow': 'Твоя программа',
     'prog.placeholder': 'Видео-курсы скоро появятся здесь. \u{1F3AC}',
+
+    'chat.title': 'Онлайн-поддержка',
+    'chat.open_aria': 'Открыть чат поддержки',
+    'chat.close_aria': 'Закрыть',
+    'chat.name_placeholder': 'Ваше имя (необязательно)',
+    'chat.text_placeholder': 'Напишите сообщение…',
+    'chat.send_aria': 'Отправить',
+    'chat.empty_state': 'Чем можем помочь? Напишите сообщение, и тренер ответит здесь.',
+    'chat.send_error': 'Не удалось отправить сообщение. Попробуйте ещё раз.',
 
     'lang.modal_q1': 'Choose your language',
     'lang.modal_q2': 'Выберите язык',

@@ -1130,18 +1130,23 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
 .program-days .faq-a-inner{ color:rgba(17,17,17,0.75); }
 .program-days .meal-item{ background:#fff; border-color:rgba(0,0,0,0.08); margin-top:12px; }
 .program-days .day-item{ scroll-margin-top:90px; }
+/* Everything about a day itself (title, description, motivation, workout
+   labels, the "coming soon" stub) reads white against the solid page
+   background - but not a nested meal's own header, which sits on the
+   meal-item's white card and needs to stay dark. */
+.program-days .day-item > .faq-q{ color:#fff; }
 
 .faq-q-text{ display:flex; flex-direction:column; gap:4px; }
 .day-title{ font-family:'Inter', sans-serif; font-weight:800; font-size:16px; }
-.day-desc{ font-weight:500; font-size:13px; line-height:1.5; color:rgba(17,17,17,0.6); }
-.day-placeholder{ font-size:14px; color:var(--ink-soft); line-height:1.6; }
+.day-desc{ font-weight:500; font-size:13px; line-height:1.5; color:rgba(255,255,255,0.75); }
+.day-placeholder{ font-size:14px; color:rgba(255,255,255,0.75); line-height:1.6; }
 
 .day-motivation{
   font-family:'Inter', sans-serif;
   font-weight:800;
   font-size:16px;
   line-height:1.5;
-  color:var(--ink);
+  color:#fff;
   text-align:center;
   margin:0 0 20px 0;
 }
@@ -1152,7 +1157,7 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
   font-weight:800;
   letter-spacing:0.08em;
   text-transform:uppercase;
-  color:var(--muted);
+  color:rgba(255,255,255,0.65);
   margin-bottom:8px;
 }
 .meal-list{ display:flex; flex-direction:column; }

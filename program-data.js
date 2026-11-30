@@ -313,7 +313,14 @@ function renderProgramDays(){
   const days = document.getElementById('programDays');
   if(!nav || !days) return;
 
-  nav.innerHTML = data.days.map(day => `<a href="#${day.id}" class="program-daynav-btn">${day.navLabel}</a>`).join('');
+  const navBtn = day => `<a href="#${day.id}" class="program-daynav-btn">${day.navLabel}</a>`;
+  // Two explicit groups (not just one wrapping row) so mobile can force a
+  // clean 3-then-4 split regardless of label width in either language -
+  // see .program-daynav-row in style.css.
+  nav.innerHTML = `
+    <div class="program-daynav-row">${data.days.slice(0, 3).map(navBtn).join('')}</div>
+    <div class="program-daynav-row">${data.days.slice(3).map(navBtn).join('')}</div>
+  `;
 
   days.innerHTML = data.days.map(day => {
     let bodyHtml;

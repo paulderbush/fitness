@@ -2,16 +2,20 @@
 //
 // Receives a visitor's chat message, stores it, and (if a Telegram bot is
 // configured) relays it into a per-visitor forum topic in the operator's
-// Telegram group, named after the visitor when they're signed in. Deployed
+// Telegram group, named after the visitor when they're signed in. A
+// signed-in visitor's message always lands in their one canonical session
+// (see _shared/resolve-chat-session.ts), regardless of which device sent
+// it, so their history and topic follow them across browsers. Deployed
 // with verify_jwt=false - the Authorization header, when present, is only
-// used to look up that name, never required.
+// used to resolve that session/name, never required.
 //
 // Expects POST { session_id: string|null, text: string }
-// Returns  200 { message_id, session_id? }   (session_id only when new)
+// Returns  200 { message_id, session_id }
 //          400 { error }  for a missing/oversized message
 //          500 { error }  if the insert itself fails
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { getAuthedUser, resolveUserSession } from "../_shared/resolve-chat-session.ts";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -35,7 +39,11 @@ const supabase = createClient(
 // env var in case the group ever changes without a redeploy.
 const TELEGRAM_CHAT_ID = Deno.env.get("TELEGRAM_CHAT_ID") || "-1005792186468";
 
-async function telegramApi(method: string, payload: Record<string, unknown>) {
+// One retry on top of the fetch itself: Telegram's API occasionally drops a
+// connection ("Connection reset by peer") for no code-side reason, and
+// without this a visitor's very first message in a session can silently
+// land in the group's General topic instead of a new one of its own.
+async function telegramApi(method: string, payload: Record<string, unknown>, attempt = 1): Promise<Record<string, unknown> | null> {
   const token = Deno.env.get("TELEGRAM_BOT_TOKEN");
   if (!token) return null;
   try {
@@ -51,30 +59,22 @@ async function telegramApi(method: string, payload: Record<string, unknown>) {
     }
     return data.result;
   } catch (err) {
-    console.error(`telegram ${method} request failed`, err);
+    console.error(`telegram ${method} request failed (attempt ${attempt})`, err);
+    if (attempt < 2) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return telegramApi(method, payload, attempt + 1);
+    }
     return null;
   }
 }
 
-// A signed-in visitor's name (from program-guard.js's auth session), used to
-// label their Telegram topic instead of a bare session id. Verified against
-// Supabase Auth itself (not just trusted from the request body) so a topic
-// title can't be spoofed by passing an arbitrary name.
-async function getVisitorName(req: Request): Promise<string | null> {
-  const authHeader = req.headers.get("Authorization");
-  if (!authHeader) return null;
-  const token = authHeader.replace(/^Bearer\s+/i, "").trim();
-  if (!token) return null;
-  try {
-    const { data, error } = await supabase.auth.getUser(token);
-    if (error || !data.user) return null;
-    const meta = data.user.user_metadata as Record<string, unknown> | undefined;
-    const name = typeof meta?.name === "string" ? meta.name.trim() : "";
-    return (name || data.user.email || "").slice(0, 60) || null;
-  } catch (err) {
-    console.error("getVisitorName failed", err);
-    return null;
-  }
+// A signed-in visitor's name, used to label their Telegram topic instead of
+// a bare session id.
+function visitorNameFrom(user: { user_metadata?: Record<string, unknown>; email?: string | null } | null): string | null {
+  if (!user) return null;
+  const meta = user.user_metadata as Record<string, unknown> | undefined;
+  const name = typeof meta?.name === "string" ? meta.name.trim() : "";
+  return (name || user.email || "").slice(0, 60) || null;
 }
 
 // Gets (or lazily creates) this session's Telegram forum topic, then posts
@@ -97,7 +97,7 @@ async function relayToTelegram(sessionId: string, text: string, visitorName: str
       chat_id: TELEGRAM_CHAT_ID,
       name: visitorName || `Visitor ${sessionId.slice(0, 8)}`,
     });
-    threadId = topic?.message_thread_id ?? null;
+    threadId = (topic?.message_thread_id as number | undefined) ?? null;
     await supabase
       .from("chat_sessions")
       .upsert({ session_id: sessionId, telegram_thread_id: threadId });
@@ -133,8 +133,10 @@ Deno.serve(async (req) => {
     return json({ error: "Message is too long" }, 400);
   }
 
-  const isNewSession = !providedSessionId;
-  const sessionId = providedSessionId || crypto.randomUUID();
+  const user = await getAuthedUser(supabase, req);
+  const sessionId = user
+    ? await resolveUserSession(supabase, user.id, providedSessionId)
+    : providedSessionId || crypto.randomUUID();
 
   const { data, error } = await supabase
     .from("chat_messages")
@@ -147,11 +149,7 @@ Deno.serve(async (req) => {
     return json({ error: error.message }, 500);
   }
 
-  const visitorName = await getVisitorName(req);
-  await relayToTelegram(sessionId, text, visitorName);
+  await relayToTelegram(sessionId, text, visitorNameFrom(user));
 
-  return json({
-    message_id: data.id,
-    ...(isNewSession ? { session_id: sessionId } : {}),
-  });
+  return json({ message_id: data.id, session_id: sessionId });
 });

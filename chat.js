@@ -26,6 +26,27 @@ async function setupChatWidget(){
     accessToken = data?.session?.access_token || null;
   } catch(e){}
 
+  // A signed-in visitor always has one session regardless of device/browser
+  // - ask the server to resolve it (it may differ from whatever's in this
+  // browser's localStorage, e.g. a different device already has one) before
+  // loading history, so the whole conversation shows up here too.
+  if(accessToken){
+    try {
+      const res = await fetch(supabaseUrl + '/functions/v1/chat-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: supabaseAnonKey, Authorization: 'Bearer ' + accessToken },
+        body: JSON.stringify({ session_id: sessionId }),
+      });
+      const data = await res.json().catch(() => null);
+      if(res.ok && data && data.session_id){
+        sessionId = data.session_id;
+        localStorage.setItem(BM_CHAT_SESSION_KEY, sessionId);
+      }
+    } catch(e){
+      console.error('chat session resolve failed', e);
+    }
+  }
+
   const root = document.createElement('div');
   root.className = 'bm-chat-root';
   root.innerHTML = `
@@ -149,7 +170,7 @@ async function setupChatWidget(){
       });
       const data = await res.json().catch(() => ({}));
       if(!res.ok) throw new Error(data.error || 'send failed');
-      if(data.session_id){
+      if(data.session_id && data.session_id !== sessionId){
         sessionId = data.session_id;
         localStorage.setItem(BM_CHAT_SESSION_KEY, sessionId);
         subscribeRealtime(sessionId);

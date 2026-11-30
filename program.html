@@ -97,13 +97,14 @@ src="https://www.facebook.com/tr?id=1135900135750058&ev=PageView&noscript=1"
     </div>
   </section>
 
-  <section class="section" id="gateContent" hidden>
-    <div class="section-inner narrow">
+  <section class="section section-video section-program" id="gateContent" hidden>
+    <div class="video-section-bg"></div>
+    <div class="section-inner">
       <div class="eyebrow" data-i18n="prog.eyebrow">Your Program</div>
       <h2 class="h2" data-i18n="acct.program_name">Body Muse Program</h2>
-      <div class="glass-card dashboard-card">
-        <p class="dashboard-placeholder" data-i18n="prog.placeholder">Your video courses will appear here soon. 🎬</p>
-      </div>
+
+      <nav class="program-daynav" id="programDayNav" aria-label="Jump to a day"></nav>
+      <div class="program-days" id="programDays"></div>
     </div>
   </section>
 </main>
@@ -123,6 +124,7 @@ src="https://www.facebook.com/tr?id=1135900135750058&ev=PageView&noscript=1"
 <script src="supabase-client.js"></script>
 <script src="i18n.js"></script>
 <script src="nav.js"></script>
+<script src="program-data.js"></script>
 <script src="program-guard.js"></script>
 <script src="chat.js"></script>
 </body>

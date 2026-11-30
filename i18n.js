@@ -166,7 +166,6 @@ const TRANSLATIONS = {
 
     'prog.checking': 'Checking access…',
     'prog.eyebrow': 'Your Program',
-    'prog.placeholder': 'Your video courses will appear here soon. \u{1F3AC}',
 
     'chat.title': 'Live Coach',
     'chat.open_aria': 'Open live chat',
@@ -330,7 +329,6 @@ const TRANSLATIONS = {
 
     'prog.checking': 'Проверка доступа…',
     'prog.eyebrow': 'Твоя программа',
-    'prog.placeholder': 'Видео-курсы скоро появятся здесь. \u{1F3AC}',
 
     'chat.title': 'Онлайн тренер',
     'chat.open_aria': 'Открыть чат поддержки',

@@ -10,11 +10,9 @@
 // side isn't automated: replies are written to chat_messages by hand
 // (Table Editor), or via whatever bridge (e.g. Telegram) gets set up later.
 const BM_CHAT_SESSION_KEY = 'bm_chat_session_id';
-const BM_CHAT_NAME_KEY = 'bm_chat_name';
 
 function setupChatWidget(){
   let sessionId = localStorage.getItem(BM_CHAT_SESSION_KEY) || null;
-  let visitorName = localStorage.getItem(BM_CHAT_NAME_KEY) || '';
   let unreadCount = 0;
   let channel = null;
   let sending = false;
@@ -24,6 +22,7 @@ function setupChatWidget(){
   root.innerHTML = `
     <button type="button" class="bm-chat-bubble" id="bmChatBubble" data-i18n-aria-label="chat.open_aria" aria-label="${bmT('chat.open_aria')}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+      <span class="bm-chat-bubble-label" data-i18n="chat.title">${bmT('chat.title')}</span>
       <span class="bm-chat-badge" id="bmChatBadge" hidden>0</span>
     </button>
     <div class="bm-chat-panel" id="bmChatPanel">
@@ -35,7 +34,6 @@ function setupChatWidget(){
         <div class="bm-chat-empty" id="bmChatEmpty" data-i18n="chat.empty_state">${bmT('chat.empty_state')}</div>
       </div>
       <div class="bm-chat-compose">
-        <input type="text" class="bm-chat-name-input" id="bmChatNameInput" data-i18n-placeholder="chat.name_placeholder" placeholder="${bmT('chat.name_placeholder')}" maxlength="100">
         <div class="bm-chat-input-row">
           <input type="text" class="bm-chat-text-input" id="bmChatTextInput" data-i18n-placeholder="chat.text_placeholder" placeholder="${bmT('chat.text_placeholder')}" maxlength="4000">
           <button type="button" class="bm-chat-send-btn" id="bmChatSendBtn" data-i18n-aria-label="chat.send_aria" aria-label="${bmT('chat.send_aria')}">
@@ -53,14 +51,8 @@ function setupChatWidget(){
   const closeBtn = document.getElementById('bmChatClose');
   const messagesEl = document.getElementById('bmChatMessages');
   const emptyEl = document.getElementById('bmChatEmpty');
-  const nameInput = document.getElementById('bmChatNameInput');
   const textInput = document.getElementById('bmChatTextInput');
   const sendBtn = document.getElementById('bmChatSendBtn');
-
-  if(visitorName){
-    nameInput.value = visitorName;
-    nameInput.hidden = true;
-  }
 
   function updateBadge(){
     badge.hidden = unreadCount <= 0;
@@ -132,12 +124,6 @@ function setupChatWidget(){
   async function sendMessage(){
     const text = textInput.value.trim();
     if(!text || sending) return;
-    const name = nameInput.value.trim();
-    if(name){
-      visitorName = name;
-      localStorage.setItem(BM_CHAT_NAME_KEY, name);
-      nameInput.hidden = true;
-    }
 
     sending = true;
     sendBtn.disabled = true;
@@ -148,7 +134,7 @@ function setupChatWidget(){
       const res = await fetch(supabaseUrl + '/functions/v1/chat-send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: supabaseAnonKey },
-        body: JSON.stringify({ session_id: sessionId, name: visitorName, text }),
+        body: JSON.stringify({ session_id: sessionId, text }),
       });
       const data = await res.json().catch(() => ({}));
       if(!res.ok) throw new Error(data.error || 'send failed');

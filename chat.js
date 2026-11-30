@@ -26,6 +26,32 @@ async function setupChatWidget(){
     accessToken = data?.session?.access_token || null;
   } catch(e){}
 
+  // A signed-in visitor always has one session regardless of device/browser
+  // - ask the server to resolve it (it may differ from whatever's in this
+  // browser's localStorage, e.g. a different device already has one) before
+  // loading history, so the whole conversation shows up here too.
+  async function fetchCanonicalSessionId(){
+    if(!accessToken) return null;
+    try {
+      const res = await fetch(supabaseUrl + '/functions/v1/chat-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: supabaseAnonKey, Authorization: 'Bearer ' + accessToken },
+        body: JSON.stringify({ session_id: sessionId }),
+      });
+      const data = await res.json().catch(() => null);
+      return (res.ok && data && data.session_id) ? data.session_id : null;
+    } catch(e){
+      console.error('chat session resolve failed', e);
+      return null;
+    }
+  }
+
+  const resolved = await fetchCanonicalSessionId();
+  if(resolved){
+    sessionId = resolved;
+    localStorage.setItem(BM_CHAT_SESSION_KEY, sessionId);
+  }
+
   const root = document.createElement('div');
   root.className = 'bm-chat-root';
   root.innerHTML = `
@@ -93,6 +119,22 @@ async function setupChatWidget(){
     unreadCount = 0;
     updateBadge();
     setTimeout(() => textInput.focus(), 50);
+    refreshSessionIfStale();
+  }
+
+  // A tab left open across a device switch keeps using whichever session_id
+  // it had when it loaded, even though another device may since have become
+  // "the" canonical one for this account - so every time the panel opens,
+  // re-check and reload if it's fallen behind.
+  async function refreshSessionIfStale(){
+    const resolved = await fetchCanonicalSessionId();
+    if(!resolved || resolved === sessionId) return;
+    sessionId = resolved;
+    localStorage.setItem(BM_CHAT_SESSION_KEY, sessionId);
+    messagesEl.querySelectorAll('.bm-chat-msg').forEach(el => el.remove());
+    emptyEl.hidden = false;
+    await loadHistory(sessionId);
+    subscribeRealtime(sessionId);
   }
   function closePanel(){
     hideOverlay(panel);
@@ -149,7 +191,7 @@ async function setupChatWidget(){
       });
       const data = await res.json().catch(() => ({}));
       if(!res.ok) throw new Error(data.error || 'send failed');
-      if(data.session_id){
+      if(data.session_id && data.session_id !== sessionId){
         sessionId = data.session_id;
         localStorage.setItem(BM_CHAT_SESSION_KEY, sessionId);
         subscribeRealtime(sessionId);

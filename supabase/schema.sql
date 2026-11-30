@@ -58,12 +58,21 @@ alter publication supabase_realtime add table public.chat_messages;
 create table if not exists public.chat_sessions (
   session_id uuid primary key,
   telegram_thread_id bigint,
+  user_id uuid references auth.users(id) on delete cascade,
   created_at timestamptz not null default now()
 );
 
 create index if not exists chat_sessions_telegram_thread_id_idx
   on public.chat_sessions (telegram_thread_id);
 
+-- A signed-in visitor always has exactly one session, looked up by user_id
+-- (see supabase/functions/_shared/resolve-chat-session.ts), so their chat
+-- history follows them across devices/browsers instead of staying stuck in
+-- whichever browser's localStorage first generated a session_id.
+create unique index if not exists chat_sessions_user_id_idx
+  on public.chat_sessions (user_id)
+  where user_id is not null;
+
 alter table public.chat_sessions enable row level security;
--- No policies: only the service role key (chat-send and the Telegram
--- webhook, both server-side) ever reads or writes this table.
+-- No policies: only the service role key (chat-send, chat-session and the
+-- Telegram webhook, all server-side) ever reads or writes this table.

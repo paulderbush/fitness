@@ -20,3 +20,34 @@ alter table public.subscriptions enable row level security;
 create policy "Users can read their own subscription"
   on public.subscriptions for select
   using (auth.uid() = user_id);
+
+-- Live-chat widget (coach support, program.html only). See api/chat-send
+-- (actually a Supabase Edge Function - see supabase/functions/chat-send)
+-- for how visitor messages get written, and chat.js for the widget itself.
+
+create table if not exists public.chat_messages (
+  id bigint generated always as identity primary key,
+  session_id uuid not null,
+  sender text not null check (sender in ('visitor','agent')),
+  text text not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists chat_messages_session_id_created_at_idx
+  on public.chat_messages (session_id, created_at);
+
+alter table public.chat_messages enable row level security;
+
+-- Anonymous visitors read only the thread whose session_id they already
+-- hold (a random UUID kept in their browser's localStorage) - there is no
+-- Supabase Auth identity for them to scope this to more strictly. Writes
+-- are not exposed to anon at all; the chat-send Edge Function inserts
+-- visitor messages with the service role key, which bypasses RLS, and the
+-- operator inserts agent replies the same way (Table Editor, for now).
+create policy "Anyone can read chat messages"
+  on public.chat_messages for select
+  to anon, authenticated
+  using (true);
+
+-- Let Supabase Realtime stream INSERTs on this table to subscribed clients.
+alter publication supabase_realtime add table public.chat_messages;

@@ -11,11 +11,20 @@
 // (Table Editor), or via whatever bridge (e.g. Telegram) gets set up later.
 const BM_CHAT_SESSION_KEY = 'bm_chat_session_id';
 
-function setupChatWidget(){
+async function setupChatWidget(){
   let sessionId = localStorage.getItem(BM_CHAT_SESSION_KEY) || null;
   let unreadCount = 0;
   let channel = null;
   let sending = false;
+
+  // Sent as a Bearer token with each message so chat-send can look up the
+  // visitor's real name (set in account.html) for their Telegram topic,
+  // instead of a bare session id.
+  let accessToken = null;
+  try {
+    const { data } = await sb.auth.getSession();
+    accessToken = data?.session?.access_token || null;
+  } catch(e){}
 
   const root = document.createElement('div');
   root.className = 'bm-chat-root';
@@ -131,9 +140,11 @@ function setupChatWidget(){
     renderMessage({ sender:'visitor', text });
 
     try {
+      const headers = { 'Content-Type': 'application/json', apikey: supabaseAnonKey };
+      if(accessToken) headers.Authorization = 'Bearer ' + accessToken;
       const res = await fetch(supabaseUrl + '/functions/v1/chat-send', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', apikey: supabaseAnonKey },
+        headers,
         body: JSON.stringify({ session_id: sessionId, text }),
       });
       const data = await res.json().catch(() => ({}));

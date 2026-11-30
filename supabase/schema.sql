@@ -51,3 +51,19 @@ create policy "Anyone can read chat messages"
 
 -- Let Supabase Realtime stream INSERTs on this table to subscribed clients.
 alter publication supabase_realtime add table public.chat_messages;
+
+-- Maps each chat widget session to its Telegram forum topic (see
+-- supabase/functions/chat-send and supabase/functions/chat-telegram-webhook),
+-- so operator replies posted in that topic route back to the right visitor.
+create table if not exists public.chat_sessions (
+  session_id uuid primary key,
+  telegram_thread_id bigint,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists chat_sessions_telegram_thread_id_idx
+  on public.chat_sessions (telegram_thread_id);
+
+alter table public.chat_sessions enable row level security;
+-- No policies: only the service role key (chat-send and the Telegram
+-- webhook, both server-side) ever reads or writes this table.

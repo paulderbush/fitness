@@ -1,11 +1,11 @@
 // Supabase Edge Function: chat-send
 //
 // Receives a visitor's chat message, stores it, and (if a Telegram bot is
-// configured) pings the operator. Deployed with verify_jwt=false since
-// visitors are never signed in to Supabase Auth - there's no user JWT to
-// require.
+// configured) relays it into a per-visitor forum topic in the operator's
+// Telegram group. Deployed with verify_jwt=false since visitors are never
+// signed in to Supabase Auth - there's no user JWT to require.
 //
-// Expects POST { session_id: string|null, name?: string, text: string }
+// Expects POST { session_id: string|null, text: string }
 // Returns  200 { message_id, session_id? }   (session_id only when new)
 //          400 { error }  for a missing/oversized message
 //          500 { error }  if the insert itself fails
@@ -30,25 +30,60 @@ const supabase = createClient(
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
 );
 
-async function notifyTelegram(name: string, sessionId: string, text: string) {
-  const token = Deno.env.get("TELEGRAM_BOT_TOKEN");
-  const chatId = Deno.env.get("TELEGRAM_CHAT_ID");
-  if (!token || !chatId) return; // optional - silently skip if not configured
+// The group ID the client shared when setting this up. Overridable via an
+// env var in case the group ever changes without a redeploy.
+const TELEGRAM_CHAT_ID = Deno.env.get("TELEGRAM_CHAT_ID") || "-1005792186468";
 
-  const label = name ? `${name} (${sessionId.slice(0, 8)})` : sessionId.slice(0, 8);
+async function telegramApi(method: string, payload: Record<string, unknown>) {
+  const token = Deno.env.get("TELEGRAM_BOT_TOKEN");
+  if (!token) return null;
   try {
-    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: `\u{1F4AC} New live-chat message from ${label}:\n${text}`,
-      }),
+      body: JSON.stringify(payload),
     });
+    const data = await res.json().catch(() => null);
+    if (!data || !data.ok) {
+      console.error(`telegram ${method} failed`, data);
+      return null;
+    }
+    return data.result;
   } catch (err) {
-    // Best-effort only - never fail the visitor's message over this.
-    console.error("telegram notify failed", err);
+    console.error(`telegram ${method} request failed`, err);
+    return null;
   }
+}
+
+// Gets (or lazily creates) this session's Telegram forum topic, then posts
+// the visitor's message into it. Best-effort throughout: the message is
+// already safely in chat_messages regardless of whether any of this
+// succeeds, so failures here are logged and swallowed, never thrown.
+async function relayToTelegram(sessionId: string, text: string) {
+  if (!Deno.env.get("TELEGRAM_BOT_TOKEN")) return;
+
+  const { data: existing } = await supabase
+    .from("chat_sessions")
+    .select("telegram_thread_id")
+    .eq("session_id", sessionId)
+    .maybeSingle();
+
+  let threadId: number | null = existing?.telegram_thread_id ?? null;
+
+  if (!threadId) {
+    const topic = await telegramApi("createForumTopic", {
+      chat_id: TELEGRAM_CHAT_ID,
+      name: `Visitor ${sessionId.slice(0, 8)}`,
+    });
+    threadId = topic?.message_thread_id ?? null;
+    await supabase
+      .from("chat_sessions")
+      .upsert({ session_id: sessionId, telegram_thread_id: threadId });
+  }
+
+  const messagePayload: Record<string, unknown> = { chat_id: TELEGRAM_CHAT_ID, text };
+  if (threadId) messagePayload.message_thread_id = threadId;
+  await telegramApi("sendMessage", messagePayload);
 }
 
 Deno.serve(async (req) => {
@@ -67,7 +102,6 @@ Deno.serve(async (req) => {
   }
 
   const text = typeof body.text === "string" ? body.text.trim() : "";
-  const name = typeof body.name === "string" ? body.name.trim().slice(0, 100) : "";
   const providedSessionId = typeof body.session_id === "string" ? body.session_id : null;
 
   if (!text) {
@@ -91,7 +125,7 @@ Deno.serve(async (req) => {
     return json({ error: error.message }, 500);
   }
 
-  notifyTelegram(name, sessionId, text); // fire-and-forget
+  await relayToTelegram(sessionId, text);
 
   return json({
     message_id: data.id,

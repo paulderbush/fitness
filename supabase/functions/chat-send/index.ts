@@ -2,8 +2,9 @@
 //
 // Receives a visitor's chat message, stores it, and (if a Telegram bot is
 // configured) relays it into a per-visitor forum topic in the operator's
-// Telegram group. Deployed with verify_jwt=false since visitors are never
-// signed in to Supabase Auth - there's no user JWT to require.
+// Telegram group, named after the visitor when they're signed in. Deployed
+// with verify_jwt=false - the Authorization header, when present, is only
+// used to look up that name, never required.
 //
 // Expects POST { session_id: string|null, text: string }
 // Returns  200 { message_id, session_id? }   (session_id only when new)
@@ -55,11 +56,32 @@ async function telegramApi(method: string, payload: Record<string, unknown>) {
   }
 }
 
+// A signed-in visitor's name (from program-guard.js's auth session), used to
+// label their Telegram topic instead of a bare session id. Verified against
+// Supabase Auth itself (not just trusted from the request body) so a topic
+// title can't be spoofed by passing an arbitrary name.
+async function getVisitorName(req: Request): Promise<string | null> {
+  const authHeader = req.headers.get("Authorization");
+  if (!authHeader) return null;
+  const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+  if (!token) return null;
+  try {
+    const { data, error } = await supabase.auth.getUser(token);
+    if (error || !data.user) return null;
+    const meta = data.user.user_metadata as Record<string, unknown> | undefined;
+    const name = typeof meta?.name === "string" ? meta.name.trim() : "";
+    return (name || data.user.email || "").slice(0, 60) || null;
+  } catch (err) {
+    console.error("getVisitorName failed", err);
+    return null;
+  }
+}
+
 // Gets (or lazily creates) this session's Telegram forum topic, then posts
 // the visitor's message into it. Best-effort throughout: the message is
 // already safely in chat_messages regardless of whether any of this
 // succeeds, so failures here are logged and swallowed, never thrown.
-async function relayToTelegram(sessionId: string, text: string) {
+async function relayToTelegram(sessionId: string, text: string, visitorName: string | null) {
   if (!Deno.env.get("TELEGRAM_BOT_TOKEN")) return;
 
   const { data: existing } = await supabase
@@ -73,7 +95,7 @@ async function relayToTelegram(sessionId: string, text: string) {
   if (!threadId) {
     const topic = await telegramApi("createForumTopic", {
       chat_id: TELEGRAM_CHAT_ID,
-      name: `Visitor ${sessionId.slice(0, 8)}`,
+      name: visitorName || `Visitor ${sessionId.slice(0, 8)}`,
     });
     threadId = topic?.message_thread_id ?? null;
     await supabase
@@ -125,7 +147,8 @@ Deno.serve(async (req) => {
     return json({ error: error.message }, 500);
   }
 
-  await relayToTelegram(sessionId, text);
+  const visitorName = await getVisitorName(req);
+  await relayToTelegram(sessionId, text, visitorName);
 
   return json({
     message_id: data.id,

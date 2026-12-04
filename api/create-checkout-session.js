@@ -1,12 +1,5 @@
 const Stripe = require('stripe');
-
-// Non-trial plans map straight to a single recurring Stripe Price each.
-// The trial plan (see below) uses its own two-line-item flow instead.
-const PLAN_PRICE_ENV = {
-  monthly: 'STRIPE_PRICE_MONTHLY',
-  '6month': 'STRIPE_PRICE_6MONTH',
-  annual: 'STRIPE_PRICE_ANNUAL',
-};
+const { priceIdForPlan } = require('./_lib/plans');
 
 module.exports = async (req, res) => {
   if(req.method !== 'POST'){
@@ -32,8 +25,7 @@ module.exports = async (req, res) => {
 
     let session;
     if(plan && plan !== 'trial'){
-      const priceEnvName = PLAN_PRICE_ENV[plan];
-      const priceId = priceEnvName && process.env[priceEnvName];
+      const priceId = priceIdForPlan(plan);
       if(!priceId){
         return res.status(400).json({ error: 'That plan is not available yet.' });
       }

@@ -1497,6 +1497,36 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
   margin:0 0 14px 0;
 }
 
+.plan-picker{
+  display:flex;
+  gap:8px;
+  justify-content:center;
+  flex-wrap:wrap;
+  margin:0 0 16px 0;
+}
+.plan-picker-btn{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+  padding:10px 16px;
+  border-radius:14px;
+  border:1.5px solid rgba(75,98,69,0.2);
+  background:#fff;
+  cursor:pointer;
+  transition:border-color 0.15s ease, background 0.15s ease;
+}
+.plan-picker-btn-name{
+  font-family:'Inter', sans-serif;
+  font-weight:700;
+  font-size:13.5px;
+  color:var(--ink);
+}
+.plan-picker-btn-price{ font-size:11px; color:var(--ink-soft); }
+.plan-picker-btn.active{ border-color:var(--rose-deep); background:rgba(193,88,122,0.08); }
+.plan-picker-btn.active .plan-picker-btn-name{ color:var(--rose-deep); }
+.plan-picker-btn:disabled{ opacity:0.55; cursor:default; }
+
 /* ============ account page ============ */
 .section-inner.narrow{ max-width:560px; }
 .account-programs{ margin-top:28px; }

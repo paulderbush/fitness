@@ -581,7 +581,14 @@ function setupSignup(){
       const { data:signUpData, error:signUpError } = await sb.auth.signUp({
         email,
         password: randomPassword(),
-        options: { data: { password_set: false } },
+        options: {
+          data: { password_set: false },
+          // If email confirmation is required, the link in that email
+          // should land them straight on the account page (already signed
+          // in via the token in its URL) instead of the homepage, so the
+          // password-setup step they still need is right there.
+          emailRedirectTo: `${location.origin}/account.html`,
+        },
       });
       if(signUpError){
         reset();

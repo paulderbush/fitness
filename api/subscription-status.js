@@ -1,4 +1,5 @@
 const { createClient } = require('@supabase/supabase-js');
+const { planForPriceId } = require('./_lib/plans');
 
 const supabaseAdmin = (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY)
   ? createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY)
@@ -25,7 +26,7 @@ module.exports = async (req, res) => {
 
     const { data, error } = await supabaseAdmin
       .from('subscriptions')
-      .select('status, current_period_end, cancel_at_period_end')
+      .select('status, current_period_end, cancel_at_period_end, stripe_price_id')
       .eq('user_id', userData.user.id)
       .maybeSingle();
 
@@ -37,6 +38,7 @@ module.exports = async (req, res) => {
       status: data ? data.status : 'none',
       currentPeriodEnd: data ? data.current_period_end : null,
       cancelAtPeriodEnd: data ? !!data.cancel_at_period_end : false,
+      plan: data ? planForPriceId(data.stripe_price_id) : null,
     });
   } catch(err){
     console.error('subscription-status error', err);

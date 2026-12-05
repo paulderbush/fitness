@@ -6,6 +6,10 @@ create table if not exists public.subscriptions (
   user_id uuid primary key references auth.users(id) on delete cascade,
   stripe_customer_id text,
   stripe_subscription_id text,
+  -- The subscription's current recurring price (ignores the one-time trial
+  -- fee line item) - lets the account page show/highlight the member's
+  -- plan (monthly/6month/annual) and api/change-plan.js swap it.
+  stripe_price_id text,
   status text not null default 'none',
   cancel_at_period_end boolean not null default false,
   current_period_end timestamptz,

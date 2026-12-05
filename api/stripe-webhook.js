@@ -1,5 +1,6 @@
 const Stripe = require('stripe');
 const { createClient } = require('@supabase/supabase-js');
+const { recurringItem } = require('./_lib/plans');
 
 const supabaseAdmin = (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY)
   ? createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY)
@@ -21,10 +22,12 @@ async function upsertSubscription(subscription){
   if(!supabaseAdmin) return;
   const userId = subscription.metadata && subscription.metadata.supabase_user_id;
   if(!userId) return;
+  const item = recurringItem(subscription);
   await supabaseAdmin.from('subscriptions').upsert({
     user_id: userId,
     stripe_customer_id: subscription.customer,
     stripe_subscription_id: subscription.id,
+    stripe_price_id: item ? item.price.id : null,
     status: subscription.status,
     cancel_at_period_end: subscription.cancel_at_period_end,
     current_period_end: new Date(subscription.current_period_end * 1000).toISOString(),

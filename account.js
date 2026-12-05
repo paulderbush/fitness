@@ -21,6 +21,47 @@ function dayWord(n){
   return n === 1 ? bmT('acct.day_1') : bmT('acct.day_other');
 }
 
+const PLAN_ORDER = ['monthly', '6month', 'annual'];
+
+function renderPlanPicker(session, currentPlan){
+  const wrap = document.createElement('div');
+  wrap.className = 'plan-picker';
+  wrap.innerHTML = PLAN_ORDER.map((plan) => `
+    <button type="button" class="plan-picker-btn${plan === currentPlan ? ' active' : ''}" data-plan="${plan}">
+      <span class="plan-picker-btn-name">${bmT('acct.plan_' + plan)}</span>
+      <span class="plan-picker-btn-price">${bmT('acct.plan_price_' + plan)}</span>
+    </button>
+  `).join('');
+
+  wrap.querySelectorAll('.plan-picker-btn').forEach((btn) => {
+    const plan = btn.dataset.plan;
+    if(plan === currentPlan) return;
+    btn.addEventListener('click', async () => {
+      if(!confirm(bmT('acct.confirm_change_plan'))) return;
+      wrap.querySelectorAll('.plan-picker-btn').forEach((b) => { b.disabled = true; });
+      const label = btn.querySelector('.plan-picker-btn-name');
+      const originalLabel = label.textContent;
+      label.textContent = bmT('acct.changing_plan');
+      try {
+        const res = await fetch('/api/change-plan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+          body: JSON.stringify({ plan }),
+        });
+        const data = await res.json();
+        if(!res.ok) throw new Error(data.error || bmT('acct.change_plan_error'));
+        await refreshStatus(session);
+      } catch(err){
+        alert(err.message);
+        wrap.querySelectorAll('.plan-picker-btn').forEach((b) => { b.disabled = false; });
+        label.textContent = originalLabel;
+      }
+    });
+  });
+
+  return wrap;
+}
+
 function setProgramCardLocked(locked){
   const programCard = document.getElementById('programCard');
   const programCardCta = document.getElementById('programCardCta');
@@ -53,8 +94,11 @@ async function refreshStatus(session){
       } else {
         dashboardContent.innerHTML = `
           <p class="dashboard-renew">${bmT('acct.renews', { left, dayWord:word, date:endDate })}</p>
-          <button class="btn btn-ghost btn-sm" id="cancelSubBtn" type="button">${bmT('acct.cancel_btn')}</button>
         `;
+        dashboardContent.appendChild(renderPlanPicker(session, data.plan));
+        dashboardContent.insertAdjacentHTML('beforeend', `
+          <button class="btn btn-ghost btn-sm" id="cancelSubBtn" type="button">${bmT('acct.cancel_btn')}</button>
+        `);
         document.getElementById('cancelSubBtn').addEventListener('click', async () => {
           const btn = document.getElementById('cancelSubBtn');
           if(!confirm(bmT('acct.confirm_cancel', { date:endDate }))) return;
@@ -152,6 +196,12 @@ function setupOnboarding(session){
 }
 
 let currentAccountSession = null;
+let pendingConfirmEmail = null;
+
+function renderCheckEmailCard(){
+  document.getElementById('checkEmailHint').innerHTML = bmT('acct.check_email_hint', { email: pendingConfirmEmail });
+  document.getElementById('checkEmailCard').style.display = '';
+}
 
 async function initAccountPage(){
   await sbReady;
@@ -163,6 +213,15 @@ async function initAccountPage(){
 
   const { data:{ session } } = await sb.auth.getSession();
   if(!session){
+    const params = new URLSearchParams(location.search);
+    // They paid, but Supabase is still waiting on email confirmation
+    // before it'll hand back a session - this isn't "not logged in", so
+    // don't silently bounce them to the homepage with no explanation.
+    if(params.get('checkout') === 'success' && params.get('email')){
+      pendingConfirmEmail = params.get('email');
+      renderCheckEmailCard();
+      return;
+    }
     window.location.href = 'index.html';
     return;
   }
@@ -187,6 +246,7 @@ document.addEventListener('DOMContentLoaded', initAccountPage);
 // Re-render the parts of the dashboard this script wrote in the previous
 // language when the person switches languages via the nav lang-switch.
 document.addEventListener('bm:langchange', () => {
+  if(pendingConfirmEmail) renderCheckEmailCard();
   if(!currentAccountSession) return;
   updateEmailDisplay(currentAccountSession.user);
   const dashboardCard = document.getElementById('dashboardCard');

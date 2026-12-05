@@ -196,6 +196,12 @@ function setupOnboarding(session){
 }
 
 let currentAccountSession = null;
+let pendingConfirmEmail = null;
+
+function renderCheckEmailCard(){
+  document.getElementById('checkEmailHint').innerHTML = bmT('acct.check_email_hint', { email: pendingConfirmEmail });
+  document.getElementById('checkEmailCard').style.display = '';
+}
 
 async function initAccountPage(){
   await sbReady;
@@ -207,6 +213,15 @@ async function initAccountPage(){
 
   const { data:{ session } } = await sb.auth.getSession();
   if(!session){
+    const params = new URLSearchParams(location.search);
+    // They paid, but Supabase is still waiting on email confirmation
+    // before it'll hand back a session - this isn't "not logged in", so
+    // don't silently bounce them to the homepage with no explanation.
+    if(params.get('checkout') === 'success' && params.get('email')){
+      pendingConfirmEmail = params.get('email');
+      renderCheckEmailCard();
+      return;
+    }
     window.location.href = 'index.html';
     return;
   }
@@ -231,6 +246,7 @@ document.addEventListener('DOMContentLoaded', initAccountPage);
 // Re-render the parts of the dashboard this script wrote in the previous
 // language when the person switches languages via the nav lang-switch.
 document.addEventListener('bm:langchange', () => {
+  if(pendingConfirmEmail) renderCheckEmailCard();
   if(!currentAccountSession) return;
   updateEmailDisplay(currentAccountSession.user);
   const dashboardCard = document.getElementById('dashboardCard');

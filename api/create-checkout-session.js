@@ -20,7 +20,9 @@ module.exports = async (req, res) => {
     }
 
     const siteUrl = process.env.SITE_URL || `https://${req.headers.host}`;
-    const success_url = `${siteUrl}/account.html?checkout=success`;
+    // email is passed through so account.html can show it if the visitor
+    // comes back without a session yet (still pending email confirmation).
+    const success_url = `${siteUrl}/account.html?checkout=success&email=${encodeURIComponent(email)}`;
     const cancel_url = `${siteUrl}/?checkout=cancelled`;
 
     let session;

@@ -294,6 +294,7 @@ function setupAccount(){
   const authEmailLabel = document.getElementById('authEmailLabel');
   const authPassword = document.getElementById('authPassword');
   const authPasswordLabel = document.getElementById('authPasswordLabel');
+  const authSignupHint = document.getElementById('authSignupHint');
   const authSubmit = document.getElementById('authSubmit');
   const authError = document.getElementById('authError');
   const authSuccess = document.getElementById('authSuccess');
@@ -326,13 +327,19 @@ function setupAccount(){
     mode = tab;
     authTabsWrap.hidden = false;
     authTabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
-    authPassword.autocomplete = tab === 'signup' ? 'new-password' : 'current-password';
     authEmail.hidden = false;
     authEmailLabel.hidden = false;
     authEmail.required = true;
-    authPassword.hidden = false;
-    authPasswordLabel.hidden = false;
-    authPassword.required = true;
+    // Signup collects only an email, same as the pricing-card signup - the
+    // account is created with a throwaway password behind the scenes, and
+    // the member chooses their real one on account.html after confirming
+    // their email (see setupOnboarding in account.js). This avoids asking
+    // for a password twice with two different flows to reconcile.
+    const isSignup = tab === 'signup';
+    authSignupHint.hidden = !isSignup;
+    authPassword.hidden = isSignup;
+    authPasswordLabel.hidden = isSignup;
+    authPassword.required = !isSignup;
     authForgotLink.hidden = tab !== 'login';
     authBackToLogin.hidden = true;
     authError.hidden = true;
@@ -440,10 +447,18 @@ function setupAccount(){
     }
 
     const email = authEmail.value.trim();
-    const password = authPassword.value;
     const { data, error } = authTab === 'signup'
-      ? await sb.auth.signUp({ email, password })
-      : await sb.auth.signInWithPassword({ email, password });
+      ? await sb.auth.signUp({
+          email,
+          password: randomPassword(),
+          options: {
+            data: { password_set: false },
+            // Lands them on the account page - already signed in via the
+            // token in its URL - straight into the password-setup step.
+            emailRedirectTo: `${location.origin}/account.html`,
+          },
+        })
+      : await sb.auth.signInWithPassword({ email, password: authPassword.value });
     authSubmit.disabled = false;
     if(error){
       authError.textContent = error.message;

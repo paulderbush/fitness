@@ -19,11 +19,21 @@ const sbReady = (async () => {
 })();
 
 // ============ STRIPE CHECKOUT ============
+function getCookie(name){
+  const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
 async function startCheckout(email, userId, plan){
+  // The Meta Pixel sets these first-party cookies - passing them through to
+  // Stripe (as session metadata, read back in stripe-webhook.js) lets the
+  // server-side Purchase event match the same ad click as the browser one.
+  const fbp = getCookie('_fbp');
+  const fbc = getCookie('_fbc');
   const res = await fetch('/api/create-checkout-session', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, userId, plan }),
+    body: JSON.stringify({ email, userId, plan, fbp, fbc }),
   });
   let data = {};
   try { data = await res.json(); } catch(e){ /* non-JSON response */ }

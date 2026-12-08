@@ -203,7 +203,28 @@ function renderCheckEmailCard(){
   document.getElementById('checkEmailCard').style.display = '';
 }
 
+// Fires the Meta Pixel Purchase event once per checkout, right when the
+// visitor lands back here from Stripe - independent of whether a session
+// exists yet (see checkEmailCard above). csid (the Checkout Session id) is
+// also the event_id the server-side Conversions API event uses (see
+// stripe-webhook.js), so Meta can deduplicate the two into one conversion.
+function trackPurchaseIfNeeded(){
+  const params = new URLSearchParams(location.search);
+  if(params.get('checkout') !== 'success') return;
+  const csid = params.get('csid');
+  const amount = params.get('amount');
+  const currency = params.get('currency');
+  if(!csid || !amount || !currency || typeof fbq !== 'function') return;
+  const flagKey = `bm_purchase_tracked_${csid}`;
+  try {
+    if(localStorage.getItem(flagKey)) return;
+  } catch(e){ /* localStorage unavailable - fall through and track anyway */ }
+  fbq('track', 'Purchase', { value: parseFloat(amount), currency: currency.toUpperCase() }, { eventID: csid });
+  try { localStorage.setItem(flagKey, '1'); } catch(e){}
+}
+
 async function initAccountPage(){
+  trackPurchaseIfNeeded();
   await sbReady;
   const dashboardStatus = document.getElementById('dashboardStatus');
   if(!sb){

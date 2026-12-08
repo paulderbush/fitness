@@ -14,16 +14,27 @@ module.exports = async (req, res) => {
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
   try {
-    const { email, userId, plan } = req.body || {};
+    const { email, userId, plan, fbp, fbc } = req.body || {};
     if(!email || !userId){
       return res.status(400).json({ error: 'Missing email or userId' });
     }
 
     const siteUrl = process.env.SITE_URL || `https://${req.headers.host}`;
-    // email is passed through so account.html can show it if the visitor
-    // comes back without a session yet (still pending email confirmation).
-    const success_url = `${siteUrl}/account.html?checkout=success&email=${encodeURIComponent(email)}`;
     const cancel_url = `${siteUrl}/?checkout=cancelled`;
+    const metadata = { supabase_user_id: userId };
+    if(fbp) metadata.fbp = fbp;
+    if(fbc) metadata.fbc = fbc;
+
+    // Builds the success_url with the amount actually charged today, so the
+    // Meta Pixel on account.html can fire an accurate Purchase event -
+    // {CHECKOUT_SESSION_ID} is a Stripe placeholder it substitutes with the
+    // real session id, which also doubles as the Meta event_id so the
+    // browser Pixel and the server-side Conversions API event (see
+    // stripe-webhook.js) get deduplicated into one conversion.
+    function buildSuccessUrl(price){
+      const amount = (price.unit_amount / 100).toFixed(2);
+      return `${siteUrl}/account.html?checkout=success&email=${encodeURIComponent(email)}&amount=${amount}&currency=${price.currency}&csid={CHECKOUT_SESSION_ID}`;
+    }
 
     let session;
     if(plan && plan !== 'trial'){
@@ -31,20 +42,22 @@ module.exports = async (req, res) => {
       if(!priceId){
         return res.status(400).json({ error: 'That plan is not available yet.' });
       }
+      const price = await stripe.prices.retrieve(priceId);
       session = await stripe.checkout.sessions.create({
         mode: 'subscription',
         customer_email: email,
         client_reference_id: userId,
         line_items: [{ price: priceId, quantity: 1 }],
-        subscription_data: { metadata: { supabase_user_id: userId } },
-        metadata: { supabase_user_id: userId },
-        success_url,
+        subscription_data: { metadata },
+        metadata,
+        success_url: buildSuccessUrl(price),
         cancel_url,
       });
     } else {
       // One-time €2.99 trial fee + a recurring monthly price, with the
       // recurring price's first charge delayed by the trial period —
       // this is Stripe's standard "paid trial" pattern.
+      const trialPrice = await stripe.prices.retrieve(process.env.STRIPE_PRICE_TRIAL_FEE);
       session = await stripe.checkout.sessions.create({
         mode: 'subscription',
         customer_email: email,
@@ -55,10 +68,10 @@ module.exports = async (req, res) => {
         ],
         subscription_data: {
           trial_period_days: 10,
-          metadata: { supabase_user_id: userId },
+          metadata,
         },
-        metadata: { supabase_user_id: userId },
-        success_url,
+        metadata,
+        success_url: buildSuccessUrl(trialPrice),
         cancel_url,
       });
     }

@@ -1,6 +1,7 @@
 const Stripe = require('stripe');
 const { createClient } = require('@supabase/supabase-js');
 const { recurringItem } = require('./_lib/plans');
+const { sendPurchaseEvent } = require('./_lib/metaConversions');
 
 const supabaseAdmin = (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY)
   ? createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY)
@@ -64,6 +65,24 @@ module.exports = async (req, res) => {
         if(session.mode === 'subscription' && session.subscription){
           const subscription = await stripe.subscriptions.retrieve(session.subscription);
           await upsertSubscription(subscription);
+        }
+        const email = session.customer_email || (session.customer_details && session.customer_details.email);
+        if(email && session.amount_total != null){
+          // Best-effort - a Meta API hiccup should never fail the webhook
+          // itself (Stripe would just retry it and re-run the upsert above).
+          try {
+            await sendPurchaseEvent({
+              email,
+              value: session.amount_total / 100,
+              currency: session.currency,
+              eventId: session.id,
+              eventSourceUrl: process.env.SITE_URL || 'https://www.body-muse.com',
+              fbp: session.metadata && session.metadata.fbp,
+              fbc: session.metadata && session.metadata.fbc,
+            });
+          } catch(err){
+            console.error('stripe-webhook: Meta Conversions API send failed', err);
+          }
         }
         break;
       }

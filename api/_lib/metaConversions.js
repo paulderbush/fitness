@@ -30,6 +30,13 @@ async function sendPurchaseEvent({ email, value, currency, eventId, eventSourceU
       custom_data: { value, currency },
     }],
   };
+  // Set this temporarily (Vercel env var) while verifying in Events Manager's
+  // "Test events" tab - it tags the event so it shows up there instantly,
+  // instead of only in Overview/Diagnostics with their usual delay. Remove
+  // it again afterward so real purchases go through as live events.
+  if(process.env.META_TEST_EVENT_CODE){
+    body.test_event_code = process.env.META_TEST_EVENT_CODE;
+  }
 
   const res = await fetch(
     `https://graph.facebook.com/v21.0/${PIXEL_ID}/events?access_token=${encodeURIComponent(process.env.META_CONVERSIONS_API_TOKEN)}`,

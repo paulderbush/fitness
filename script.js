@@ -555,6 +555,45 @@ function randomPassword(){
   return Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) + Date.now();
 }
 
+// Shared by every "Full Access" entry point on the page (the main signup
+// card and the quick-access popup below) - resolves the Supabase user id
+// for this email, creating the account (with a throwaway password) if it
+// doesn't have a session already, ready to pass into startCheckout.
+async function resolveSignupUserId(email){
+  await sbReady;
+  if(!sb){
+    throw new Error(bmT('auth.service_unavailable'));
+  }
+
+  // If this browser already has a session for this email (e.g. they
+  // started checkout before but didn't finish it), reuse that account
+  // instead of trying to sign up again.
+  const { data:{ session:existingSession } } = await sb.auth.getSession();
+  if(existingSession && existingSession.user.email.toLowerCase() === email.toLowerCase()){
+    return existingSession.user.id;
+  }
+
+  const { data:signUpData, error:signUpError } = await sb.auth.signUp({
+    email,
+    password: randomPassword(),
+    options: {
+      data: { password_set: false },
+      // If email confirmation is required, the link in that email should
+      // land them straight on the account page (already signed in via the
+      // token in its URL) instead of the homepage, so the password-setup
+      // step they still need is right there.
+      emailRedirectTo: `${location.origin}/account.html`,
+    },
+  });
+  if(signUpError){
+    if(/already registered|already exists/i.test(signUpError.message)){
+      throw new Error(bmT('auth.email_taken'));
+    }
+    throw new Error(signUpError.message);
+  }
+  return signUpData.user.id;
+}
+
 function setupSignup(){
   const btn = document.getElementById('signupBtn');
   const emailInput = document.getElementById('emailInput');
@@ -576,49 +615,66 @@ function setupSignup(){
     }
     emailInput.style.borderColor = '';
 
-    await sbReady;
-    if(!sb){
-      alert(bmT('auth.service_unavailable'));
+    btn.disabled = true;
+    btn.textContent = bmT('signup.creating');
+    try {
+      const userId = await resolveSignupUserId(email);
+      btn.textContent = bmT('signup.redirecting');
+      await startCheckout(email, userId, 'trial');
+    } catch(err){
+      alert(err.message);
+      reset();
+    }
+  });
+}
+
+// ============ QUICK ACCESS POPUP (every "Full Access" CTA except the
+// main signup card, which already has its own inline email field) ============
+function setupQuickAccess(){
+  const overlay = document.getElementById('quickAccessOverlay');
+  const triggers = document.querySelectorAll('.quick-access-cta');
+  if(!overlay || triggers.length === 0) return;
+
+  const closeBtn = document.getElementById('quickAccessClose');
+  const emailInput = document.getElementById('quickAccessEmail');
+  const btn = document.getElementById('quickAccessContinue');
+
+  function reset(){
+    btn.disabled = false;
+    btn.textContent = bmT('quickAccess.continue');
+  }
+
+  function open(){
+    emailInput.value = '';
+    emailInput.style.borderColor = '';
+    reset();
+    showOverlay(overlay);
+    emailInput.focus();
+  }
+  function close(){ hideOverlay(overlay); }
+
+  triggers.forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      open();
+    });
+  });
+  closeBtn.addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if(e.target === overlay) close(); });
+
+  btn.addEventListener('click', async () => {
+    const email = emailInput.value.trim();
+    if(!email || !emailInput.checkValidity()){
+      emailInput.style.borderColor = '#C1587A';
       return;
     }
+    emailInput.style.borderColor = '';
 
     btn.disabled = true;
     btn.textContent = bmT('signup.creating');
-
-    let userId;
-    // If this browser already has a session for this email (e.g. they
-    // started checkout before but didn't finish it), reuse that account
-    // instead of trying to sign up again.
-    const { data:{ session:existingSession } } = await sb.auth.getSession();
-    if(existingSession && existingSession.user.email.toLowerCase() === email.toLowerCase()){
-      userId = existingSession.user.id;
-    } else {
-      const { data:signUpData, error:signUpError } = await sb.auth.signUp({
-        email,
-        password: randomPassword(),
-        options: {
-          data: { password_set: false },
-          // If email confirmation is required, the link in that email
-          // should land them straight on the account page (already signed
-          // in via the token in its URL) instead of the homepage, so the
-          // password-setup step they still need is right there.
-          emailRedirectTo: `${location.origin}/account.html`,
-        },
-      });
-      if(signUpError){
-        reset();
-        if(/already registered|already exists/i.test(signUpError.message)){
-          alert(bmT('auth.email_taken'));
-        } else {
-          alert(signUpError.message);
-        }
-        return;
-      }
-      userId = signUpData.user.id;
-    }
-
-    btn.textContent = bmT('signup.redirecting');
     try {
+      const userId = await resolveSignupUserId(email);
+      btn.textContent = bmT('signup.redirecting');
       await startCheckout(email, userId, 'trial');
     } catch(err){
       alert(err.message);
@@ -638,6 +694,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupAccount();
   setupSignupInfo();
   setupSignup();
+  setupQuickAccess();
   setupHashCleanup();
 });
 

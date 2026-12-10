@@ -122,7 +122,7 @@ src="https://www.facebook.com/tr?id=1135900135750058&ev=PageView&noscript=1"
         <p class="hero-lead" data-i18n-html="hero.lead">20-Min Workouts &bull; Nutrition Plans<br>500+ Recipes &bull; Online Coach Support</p>
 
         <div class="hero-cta-wrap">
-          <a href="#signup" class="btn btn-pill btn-primary btn-lg hero-cta">
+          <a href="#signup" class="btn btn-pill btn-primary btn-lg hero-cta quick-access-cta">
             <span data-i18n-html="cta.main">Full Access for 10 Days &bull; €2.99</span>
             <svg class="hero-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
@@ -240,7 +240,7 @@ src="https://www.facebook.com/tr?id=1135900135750058&ev=PageView&noscript=1"
       <div class="membership-footnote" data-i18n="membership.footnote">Stronger | Happier | You</div>
 
       <div class="video-cta-wrap">
-        <a href="#signup" class="btn btn-pill btn-primary btn-lg">
+        <a href="#signup" class="btn btn-pill btn-primary btn-lg quick-access-cta">
           <span data-i18n-html="cta.main">Full Access for 10 Days &bull; €2.99</span>
           <svg class="hero-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
@@ -338,7 +338,7 @@ src="https://www.facebook.com/tr?id=1135900135750058&ev=PageView&noscript=1"
       </div>
 
       <div class="video-cta-wrap">
-        <a href="#signup" class="btn btn-pill btn-primary btn-lg">
+        <a href="#signup" class="btn btn-pill btn-primary btn-lg quick-access-cta">
           <span data-i18n-html="cta.main">Full Access for 10 Days &bull; €2.99</span>
           <svg class="hero-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
@@ -382,7 +382,7 @@ src="https://www.facebook.com/tr?id=1135900135750058&ev=PageView&noscript=1"
           </div>
 
           <div class="coach-cta-wrap">
-            <a href="#signup" class="btn btn-pill btn-primary btn-lg">
+            <a href="#signup" class="btn btn-pill btn-primary btn-lg quick-access-cta">
               <span data-i18n-html="cta.main">Full Access for 10 Days &bull; €2.99</span>
               <svg class="hero-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
@@ -508,7 +508,7 @@ src="https://www.facebook.com/tr?id=1135900135750058&ev=PageView&noscript=1"
         <div class="results-banner-content">
           <div class="eyebrow" data-i18n="results.banner_eyebrow">This Is What Body Muse</div>
           <h2 class="h2" data-i18n-html="results.banner_heading">Can Do for <span class="showcase-accent">You.</span></h2>
-          <a href="#signup" class="btn btn-pill btn-primary btn-lg hero-cta">
+          <a href="#signup" class="btn btn-pill btn-primary btn-lg hero-cta quick-access-cta">
             <span data-i18n-html="cta.main">Full Access for 10 Days &bull; €2.99</span>
             <svg class="hero-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
@@ -685,6 +685,16 @@ src="https://www.facebook.com/tr?id=1135900135750058&ev=PageView&noscript=1"
       </div>
       <button class="btn btn-pill btn-primary btn-lg btn-block" id="authSubmit" type="submit">Log In</button>
     </form>
+  </div>
+</div>
+
+<!-- ============ QUICK ACCESS POPUP (every "Full Access" CTA except the main signup card) ============ -->
+<div class="popup-overlay" id="quickAccessOverlay">
+  <div class="glass-card popup-card">
+    <button class="popup-close" id="quickAccessClose" aria-label="Close">✕</button>
+    <h3 class="onboarding-title" data-i18n="quickAccess.title">Type your email to create account</h3>
+    <input type="email" id="quickAccessEmail" class="field-input" placeholder="you@email.com" autocomplete="email">
+    <button class="btn btn-pill btn-primary btn-lg btn-block" id="quickAccessContinue" type="button" data-i18n="quickAccess.continue">Continue</button>
   </div>
 </div>
 

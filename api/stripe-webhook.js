@@ -1,7 +1,7 @@
 const Stripe = require('stripe');
 const { createClient } = require('@supabase/supabase-js');
 const { recurringItem } = require('./_lib/plans');
-const { sendPurchaseEvent } = require('./_lib/metaConversions');
+const { sendPurchaseEvent, sendRefundEvent } = require('./_lib/metaConversions');
 
 const supabaseAdmin = (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY)
   ? createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY)
@@ -89,6 +89,23 @@ module.exports = async (req, res) => {
       case 'customer.subscription.updated':
       case 'customer.subscription.deleted': {
         await upsertSubscription(event.data.object);
+        break;
+      }
+      case 'charge.refunded': {
+        const charge = event.data.object;
+        const email = charge.billing_details && charge.billing_details.email;
+        if(email && charge.amount_refunded){
+          try {
+            await sendRefundEvent({
+              email,
+              value: charge.amount_refunded / 100,
+              currency: charge.currency,
+              eventId: charge.id,
+            });
+          } catch(err){
+            console.error('stripe-webhook: Meta refund event failed', err);
+          }
+        }
         break;
       }
       default:

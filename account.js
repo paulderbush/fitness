@@ -219,6 +219,11 @@ function trackPurchaseIfNeeded(){
   try {
     if(localStorage.getItem(flagKey)) return;
   } catch(e){ /* localStorage unavailable - fall through and track anyway */ }
+  // Advanced Matching - lets the Pixel hash and send the email itself, so
+  // this browser-side event match quality isn't stuck at zero like a bare
+  // track() call (the email is already right here in the URL).
+  const email = params.get('email');
+  if(email) fbq('set', 'userData', { em: email });
   fbq('track', 'Purchase', { value: parseFloat(amount), currency: currency.toUpperCase() }, { eventID: csid });
   try { localStorage.setItem(flagKey, '1'); } catch(e){}
 }

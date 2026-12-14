@@ -3,12 +3,20 @@ const crypto = require('crypto');
 // Public pixel ID already embedded in every page's <head> - not a secret.
 const PIXEL_ID = '1135900135750058';
 
+// A second pixel (e.g. a second ad agency's own, run in parallel so both
+// can be compared on identical data) is entirely optional - it only sends
+// anywhere once both its ID and its own Conversions API token are set.
+const PIXEL_TARGETS = [
+  { pixelId: PIXEL_ID, token: process.env.META_CONVERSIONS_API_TOKEN },
+  { pixelId: process.env.META_PIXEL_ID_2, token: process.env.META_CONVERSIONS_API_TOKEN_2 },
+].filter((target) => target.pixelId && target.token);
+
 function sha256(value){
   return crypto.createHash('sha256').update(String(value).trim().toLowerCase()).digest('hex');
 }
 
 async function postEvent(eventPayload){
-  if(!process.env.META_CONVERSIONS_API_TOKEN) return;
+  if(PIXEL_TARGETS.length === 0) return;
 
   const body = { data: [eventPayload] };
   // Set this temporarily (Vercel env var) while verifying in Events Manager's
@@ -19,13 +27,21 @@ async function postEvent(eventPayload){
     body.test_event_code = process.env.META_TEST_EVENT_CODE;
   }
 
-  const res = await fetch(
-    `https://graph.facebook.com/v21.0/${PIXEL_ID}/events?access_token=${encodeURIComponent(process.env.META_CONVERSIONS_API_TOKEN)}`,
-    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
-  );
-  if(!res.ok){
-    console.error('Meta Conversions API error', res.status, await res.text());
-  }
+  // Sent to every configured pixel independently - one failing (bad token,
+  // rate limit) never blocks or skips sending to the other.
+  await Promise.all(PIXEL_TARGETS.map(async ({ pixelId, token }) => {
+    try {
+      const res = await fetch(
+        `https://graph.facebook.com/v21.0/${pixelId}/events?access_token=${encodeURIComponent(token)}`,
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+      );
+      if(!res.ok){
+        console.error('Meta Conversions API error', pixelId, res.status, await res.text());
+      }
+    } catch(err){
+      console.error('Meta Conversions API request failed', pixelId, err);
+    }
+  }));
 }
 
 // Sends a server-side Purchase event to Meta's Conversions API, as the

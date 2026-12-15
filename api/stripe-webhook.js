@@ -19,6 +19,39 @@ function readRawBody(req){
   });
 }
 
+// Finds the Supabase user for this email, paging through every user rather
+// than relying on an admin-API email filter (whether one is supported isn't
+// guaranteed across GoTrue versions, and a false-positive match here would
+// attach a paying customer's subscription to a stranger's account).
+async function findExistingUserIdByEmail(email){
+  const target = email.toLowerCase();
+  for(let page = 1; ; page += 1){
+    const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 1000 });
+    if(error) throw error;
+    const match = data.users.find((u) => u.email && u.email.toLowerCase() === target);
+    if(match) return match.id;
+    if(data.users.length < 1000) return null;
+  }
+}
+
+// Used when a checkout didn't originate from our own site's signup flow (so
+// there's no Supabase account yet) - e.g. a Stripe Payment Link used
+// directly in an ad, where Stripe itself collects the email on its own
+// checkout page. Finds the existing account for a repeat customer, or
+// creates one and emails them an invite to set a password (same
+// "finish setting up your account" step as the on-site signup flow).
+async function findOrCreateUserByEmail(email){
+  const existingId = await findExistingUserIdByEmail(email);
+  if(existingId) return { userId: existingId, isNew: false };
+
+  const { data, error } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
+    redirectTo: `${process.env.SITE_URL || 'https://www.body-muse.com'}/account.html`,
+    data: { password_set: false },
+  });
+  if(error) throw error;
+  return { userId: data.user.id, isNew: true };
+}
+
 async function upsertSubscription(subscription){
   if(!supabaseAdmin) return;
   const userId = subscription.metadata && subscription.metadata.supabase_user_id;
@@ -62,11 +95,29 @@ module.exports = async (req, res) => {
     switch(event.type){
       case 'checkout.session.completed': {
         const session = event.data.object;
+        const email = session.customer_email || (session.customer_details && session.customer_details.email);
         if(session.mode === 'subscription' && session.subscription){
           const subscription = await stripe.subscriptions.retrieve(session.subscription);
+          if(!subscription.metadata || !subscription.metadata.supabase_user_id){
+            // No account yet - this checkout didn't come from our own
+            // site's signup flow (e.g. a Stripe Payment Link used directly
+            // in an ad). Resolve or create one from the email Stripe itself
+            // collected, and persist it on the subscription so later
+            // renewal/cancellation events can still find the right user.
+            if(email && supabaseAdmin){
+              try {
+                const { userId } = await findOrCreateUserByEmail(email);
+                await stripe.subscriptions.update(subscription.id, {
+                  metadata: { ...subscription.metadata, supabase_user_id: userId },
+                });
+                subscription.metadata = { ...subscription.metadata, supabase_user_id: userId };
+              } catch(err){
+                console.error('stripe-webhook: could not resolve/create account for', email, err);
+              }
+            }
+          }
           await upsertSubscription(subscription);
         }
-        const email = session.customer_email || (session.customer_details && session.customer_details.email);
         if(email && session.amount_total != null){
           // Best-effort - a Meta API hiccup should never fail the webhook
           // itself (Stripe would just retry it and re-run the upsert above).

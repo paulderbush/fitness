@@ -199,7 +199,8 @@ let currentAccountSession = null;
 let pendingConfirmEmail = null;
 
 function renderCheckEmailCard(){
-  document.getElementById('checkEmailHint').innerHTML = bmT('acct.check_email_hint', { email: pendingConfirmEmail });
+  const key = pendingConfirmEmail ? 'acct.check_email_hint' : 'acct.check_email_hint_generic';
+  document.getElementById('checkEmailHint').innerHTML = bmT(key, { email: pendingConfirmEmail });
   document.getElementById('checkEmailCard').style.display = '';
 }
 
@@ -242,8 +243,11 @@ async function initAccountPage(){
     const params = new URLSearchParams(location.search);
     // They paid, but Supabase is still waiting on email confirmation
     // before it'll hand back a session - this isn't "not logged in", so
-    // don't silently bounce them to the homepage with no explanation.
-    if(params.get('checkout') === 'success' && params.get('email')){
+    // don't silently bounce them to the homepage with no explanation. The
+    // email param is only present when checkout started on our own site
+    // (e.g. not a Stripe Payment Link used directly in an ad) - show the
+    // generic wording when it's missing rather than skip the card entirely.
+    if(params.get('checkout') === 'success'){
       pendingConfirmEmail = params.get('email');
       renderCheckEmailCard();
       return;

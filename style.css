@@ -2065,7 +2065,7 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
   color:#fff;
 }
 
-.promo-hero{ margin-top:0; min-height:92vh; min-height:92svh; }
+.promo-hero{ position:sticky; top:0; z-index:0; margin-top:0; min-height:92vh; min-height:92svh; }
 .promo-hero-content{
   position:relative;
   z-index:1;

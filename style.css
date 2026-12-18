@@ -2098,9 +2098,11 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
 .promo-hero-content .hero-cta-wrap{ text-align:left; }
 .promo-hero-content .hero-lead{ margin-left:0; margin-right:0; }
 .promo-hero-content .hero-cta-wrap{ width:auto; }
-.promo-hero-lead{ max-width:345px; }
-
-.promo-signature{ align-self:flex-start; margin:20px 0 0 0; }
+.promo-hero-content .hero-results{ font-size:clamp(24px,6.3vw,36px); }
+.promo-hero-content .hero-lead{ font-size:11px; }
+.promo-hero-content .hero-cta{ padding:10px 11px; font-size:9.5px; }
+.promo-hero-content .hero-cta-arrow{ width:11px; height:11px; }
+.promo-hero-lead{ max-width:242px; }
 
 .promo-card{
   position:relative;

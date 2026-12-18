@@ -2080,26 +2080,8 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
   text-align:center;
 }
 .promo-hero-lead{ max-width:345px; }
-.promo-asterisk{ font-size:0.333em; vertical-align:top; }
 
-.promo-trust{
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:center;
-  gap:6px 14px;
-  margin-top:16px;
-}
-.promo-trust-item{
-  display:inline-flex;
-  align-items:center;
-  gap:5px;
-  font-size:11.5px;
-  font-weight:600;
-  color:rgba(255,255,255,0.85);
-}
-.promo-trust-item svg{ width:14px; height:14px; flex-shrink:0; color:var(--brand-pink); }
-
-.promo-signature{ margin:28px auto 0 auto; align-self:center; margin-top:auto; }
+.promo-signature{ align-self:flex-end; margin:220px 5% 0 0; }
 
 .promo-card{
   position:relative;

@@ -2079,7 +2079,6 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
   padding:90px 24px 28px;
   text-align:center;
 }
-.promo-hero .hero-results{ margin-top:auto; }
 .promo-hero-lead{ max-width:320px; }
 
 .promo-trust{
@@ -2099,7 +2098,7 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
 }
 .promo-trust-item svg{ width:14px; height:14px; flex-shrink:0; color:var(--brand-pink); }
 
-.promo-signature{ margin:28px auto 0; align-self:center; }
+.promo-signature{ margin:28px auto 0 auto; align-self:center; margin-top:auto; }
 
 .promo-card{
   position:relative;

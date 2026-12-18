@@ -2068,7 +2068,7 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
 .promo-hero{ position:sticky; top:0; z-index:0; margin-top:0; min-height:46vh; min-height:46svh; }
 .promo-hero .hero-bg-photo{
   background-image:url(images/wide1.webp);
-  background-size:auto 240px;
+  background-size:auto 288px;
   background-position:right top;
   background-repeat:no-repeat;
   background-color:#120d0a;
@@ -2085,12 +2085,12 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
   display:flex;
   flex-direction:column;
   align-items:flex-start;
-  justify-content:center;
+  justify-content:flex-start;
   width:100%;
   height:100%;
   min-height:46vh;
   min-height:46svh;
-  padding:56px 24px 40px;
+  padding:248px 24px 32px;
   text-align:left;
 }
 .promo-hero-content .hero-results,
@@ -2107,7 +2107,7 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
 .promo-card{
   position:relative;
   z-index:2;
-  margin-top:-60px;
+  margin-top:-28px;
   background:var(--cream);
   border-radius:28px 28px 0 0;
   padding:40px 22px 28px;

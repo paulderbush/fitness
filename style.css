@@ -2160,7 +2160,7 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
 
 .promo-results-carousel{ margin-top:18px; }
 .promo-results-carousel .membership-viewport{
-  --card-w: clamp(230px, 68vw, 320px);
+  --card-w: clamp(161px, 47.6vw, 224px);
   height:calc(var(--card-w) * 1086 / 1434 + 60px);
 }
 .promo-results-carousel .membership-card{ aspect-ratio:1434/1086; box-shadow:none; }

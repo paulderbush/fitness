@@ -2158,53 +2158,13 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
 .promo-feature-title{ font-size:7.5px; font-weight:700; color:var(--ink); margin-bottom:2px; line-height:1.2; }
 .promo-feature-text{ font-size:6px; line-height:1.25; color:var(--ink-soft); }
 
-.promo-compare{
-  margin-top:18px;
-  display:flex;
-  flex-direction:row;
-  align-items:center;
-  gap:14px;
+.promo-results-carousel{ margin-top:18px; }
+.promo-results-carousel .membership-viewport{
+  --card-w: clamp(230px, 68vw, 320px);
+  height:calc(var(--card-w) * 1086 / 1434 + 60px);
 }
-.promo-compare-images{
-  position:relative;
-  display:flex;
-  gap:8px;
-  flex:1.5;
-}
-.promo-compare-img-wrap{ position:relative; flex:1; }
-.promo-compare-img-wrap img{
-  width:100%;
-  aspect-ratio:1/1;
-  object-fit:cover;
-  border-radius:14px;
-}
-.promo-compare-arrow{
-  position:absolute;
-  left:50%; top:50%;
-  transform:translate(-50%,-50%);
-  width:34px; height:34px;
-  border-radius:50%;
-  background:#fff;
-  border:none;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  color:var(--ink);
-  box-shadow:var(--shadow);
-  z-index:1;
-}
-.promo-compare-arrow svg{ width:16px; height:16px; }
-
-.promo-checklist{ display:flex; flex-direction:column; gap:8px; text-align:left; flex:1; }
-.promo-checklist li{
-  display:flex;
-  align-items:center;
-  gap:6px;
-  font-size:11px;
-  font-weight:600;
-  color:var(--ink);
-}
-.promo-checklist li svg{ width:13px; height:13px; flex-shrink:0; color:var(--brand-pink-deep); }
+.promo-results-carousel .membership-card{ aspect-ratio:1434/1086; box-shadow:none; }
+.promo-results-carousel .membership-card::before{ content:none; }
 
 .promo-price-bar{
   margin-top:20px;

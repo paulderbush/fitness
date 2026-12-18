@@ -2079,7 +2079,8 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
   padding:90px 24px 28px;
   text-align:center;
 }
-.promo-hero-lead{ max-width:320px; }
+.promo-hero-lead{ max-width:345px; }
+.promo-asterisk{ font-size:0.333em; vertical-align:top; }
 
 .promo-trust{
   display:flex;

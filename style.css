@@ -2122,7 +2122,7 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
   grid-template-columns:1fr 1fr 1fr;
   gap:10px;
   margin:28px 0 8px;
-  text-align:left;
+  text-align:center;
 }
 .promo-feature-card{
   background:var(--cream-panel);

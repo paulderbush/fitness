@@ -194,8 +194,8 @@ const TRANSLATIONS = {
     'lang.modal_q1': 'Choose your language',
     'lang.modal_q2': 'Выберите язык',
 
-    'promo.hero_title': 'Up to -5 kg<br>in <span class="hero-accent">10 Days*</span>',
-    'promo.lead': 'A complete transformation system to lose weight, tone your body and feel confident.',
+    'promo.hero_title': 'Up to -5 kg<br>in <span class="hero-accent">10 Days<span class="promo-asterisk">*</span></span>',
+    'promo.lead': 'A complete transformation system to lose<br>weight, tone your body and feel confident.',
     'promo.cta': 'Start My Transformation',
     'promo.trust1': 'Instant access',
     'promo.trust2': 'Secure payment',
@@ -404,8 +404,8 @@ const TRANSLATIONS = {
     'lang.modal_q1': 'Choose your language',
     'lang.modal_q2': 'Выберите язык',
 
-    'promo.hero_title': 'До -5 кг<br>за <span class="hero-accent">10 дней*</span>',
-    'promo.lead': 'Полная система трансформации, которая поможет похудеть, подтянуть тело и почувствовать уверенность в себе.',
+    'promo.hero_title': 'До -5 кг<br>за <span class="hero-accent">10 дней<span class="promo-asterisk">*</span></span>',
+    'promo.lead': 'Полная система трансформации<br>для похудения, тонуса и уверенности.',
     'promo.cta': 'Начать трансформацию',
     'promo.trust1': 'Мгновенный доступ',
     'promo.trust2': 'Безопасная оплата',

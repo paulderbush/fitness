@@ -2108,7 +2108,12 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
 .promo-eyebrow-lines::after{
   content:'';
   width:20px; height:1px;
-  background:rgba(193,88,122,0.35);
+}
+.promo-eyebrow-lines::before{
+  background:linear-gradient(to left, rgba(193,88,122,0.35), transparent);
+}
+.promo-eyebrow-lines::after{
+  background:linear-gradient(to right, rgba(193,88,122,0.35), transparent);
 }
 .promo-plan-heading{ margin:10px 0 6px; }
 

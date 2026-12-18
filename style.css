@@ -2081,7 +2081,7 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
 }
 .promo-hero-lead{ max-width:345px; }
 
-.promo-signature{ align-self:flex-start; margin:130px 0 0 5%; }
+.promo-signature{ align-self:flex-start; margin:20px 0 0 5%; }
 
 .promo-card{
   position:relative;

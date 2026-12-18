@@ -2139,14 +2139,8 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
 .promo-feature-title{ font-size:7.5px; font-weight:700; color:var(--ink); margin-bottom:2px; line-height:1.2; }
 .promo-feature-text{ font-size:6px; line-height:1.25; color:var(--ink-soft); }
 
-.promo-pink-divider{
-  height:2px;
-  background:linear-gradient(to right, transparent, var(--brand-pink) 18%, var(--brand-pink) 82%, transparent);
-  margin:32px 0 0;
-}
-
 .promo-compare{
-  margin-top:34px;
+  margin-top:18px;
   display:flex;
   flex-direction:row;
   align-items:center;

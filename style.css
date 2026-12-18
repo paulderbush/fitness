@@ -2188,10 +2188,10 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
 .promo-checklist li svg{ width:13px; height:13px; flex-shrink:0; color:var(--brand-pink-deep); }
 
 .promo-price-bar{
-  margin-top:34px;
+  margin-top:20px;
   background:var(--ink);
-  border-radius:18px;
-  padding:14px;
+  border-radius:16px;
+  padding:10px 14px;
   display:flex;
   flex-direction:row;
   align-items:center;
@@ -2200,11 +2200,11 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
 }
 .promo-price-bar-left{ flex:1.5; }
 .promo-price-bar-label{ font-size:12.5px; font-weight:600; color:rgba(255,255,255,0.85); white-space:nowrap; }
-.promo-price-bar-amount{ font-size:25px; font-weight:700; color:var(--brand-pink); margin-top:2px; }
+.promo-price-bar-amount{ font-size:22px; font-weight:700; color:var(--brand-pink); margin-top:1px; }
 .promo-price-bar-divider{ width:1px; align-self:stretch; background:rgba(255,255,255,0.14); }
-.promo-price-bar-right{ flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; }
-.promo-start-now{ width:auto; justify-content:center; gap:4px; padding:9px 16px; font-size:11px; }
-.promo-price-bar-note{ font-size:9px; color:rgba(255,255,255,0.6); }
+.promo-price-bar-right{ flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.promo-start-now{ width:auto; justify-content:center; gap:4px; padding:8px 16px; font-size:11px; }
+.promo-price-bar-note{ font-size:7.5px; color:rgba(255,255,255,0.6); white-space:nowrap; }
 
 .promo-tagline{
   margin-top:28px;

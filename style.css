@@ -2137,20 +2137,22 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
 .promo-compare{
   margin-top:34px;
   display:flex;
-  flex-direction:column;
-  gap:20px;
+  flex-direction:row;
+  align-items:center;
+  gap:14px;
 }
 .promo-compare-images{
   position:relative;
   display:flex;
-  gap:10px;
+  gap:8px;
+  flex:1;
 }
 .promo-compare-img-wrap{ position:relative; flex:1; }
 .promo-compare-img-wrap img{
   width:100%;
-  aspect-ratio:3/4;
+  aspect-ratio:1/1;
   object-fit:cover;
-  border-radius:16px;
+  border-radius:14px;
 }
 .promo-compare-arrow{
   position:absolute;
@@ -2169,16 +2171,16 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
 }
 .promo-compare-arrow svg{ width:16px; height:16px; }
 
-.promo-checklist{ display:flex; flex-direction:column; gap:10px; text-align:left; }
+.promo-checklist{ display:flex; flex-direction:column; gap:9px; text-align:left; flex:1; }
 .promo-checklist li{
   display:flex;
   align-items:center;
-  gap:10px;
-  font-size:14.5px;
+  gap:8px;
+  font-size:12.5px;
   font-weight:600;
   color:var(--ink);
 }
-.promo-checklist li svg{ width:18px; height:18px; flex-shrink:0; color:var(--brand-pink-deep); }
+.promo-checklist li svg{ width:15px; height:15px; flex-shrink:0; color:var(--brand-pink-deep); }
 
 .promo-price-bar{
   margin-top:34px;

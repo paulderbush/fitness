@@ -2090,7 +2090,7 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
   height:100%;
   min-height:58vh;
   min-height:58svh;
-  padding:70px 24px 24px;
+  padding:56px 24px;
   text-align:left;
 }
 .promo-hero-content .hero-results,

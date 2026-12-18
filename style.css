@@ -2108,7 +2108,7 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
   margin-top:-56px;
   background:var(--cream);
   border-radius:28px 28px 0 0;
-  padding:40px 22px 28px;
+  padding:22px 22px 28px;
   text-align:center;
 }
 

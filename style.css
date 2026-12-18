@@ -2089,7 +2089,7 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
   margin-top:-28px;
   background:var(--cream);
   border-radius:28px 28px 0 0;
-  padding:40px 22px 56px;
+  padding:40px 22px 28px;
   text-align:center;
 }
 
@@ -2213,7 +2213,7 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
 .promo-price-bar-note{ font-size:9px; color:rgba(255,255,255,0.6); }
 
 .promo-tagline{
-  margin-top:40px;
+  margin-top:28px;
   display:flex;
   align-items:center;
   justify-content:center;

@@ -2118,33 +2118,26 @@ body:has(#mobileMenuOverlay.visible) .topbar .topbar-link{ color:var(--ink-soft)
 .promo-plan-heading{ margin:10px 0 6px; }
 
 .promo-features-grid{
-  display:flex;
-  gap:10px;
-  margin:28px -22px 8px;
-  padding:0 22px 6px;
+  display:grid;
+  grid-template-columns:repeat(6, 1fr);
+  gap:4px;
+  margin:28px 0 8px;
   text-align:center;
-  overflow-x:auto;
-  scroll-snap-type:x mandatory;
-  -webkit-overflow-scrolling:touch;
-  scrollbar-width:none;
 }
-.promo-features-grid::-webkit-scrollbar{ display:none; }
 .promo-feature-card{
-  flex:0 0 132px;
-  scroll-snap-align:start;
   background:var(--cream-panel);
-  border-radius:16px;
-  padding:10px;
+  border-radius:10px;
+  padding:4px;
 }
 .promo-feature-img{
   width:100%;
   aspect-ratio:297/210;
   object-fit:cover;
-  border-radius:10px;
-  margin-bottom:8px;
+  border-radius:6px;
+  margin-bottom:4px;
 }
-.promo-feature-title{ font-size:12.5px; font-weight:700; color:var(--ink); margin-bottom:3px; }
-.promo-feature-text{ font-size:10.5px; line-height:1.35; color:var(--ink-soft); }
+.promo-feature-title{ font-size:7.5px; font-weight:700; color:var(--ink); margin-bottom:2px; line-height:1.2; }
+.promo-feature-text{ font-size:6px; line-height:1.25; color:var(--ink-soft); }
 
 .promo-pink-divider{
   height:2px;
